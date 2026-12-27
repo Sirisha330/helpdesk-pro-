@@ -1,10 +1,16 @@
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 const authRoutes = require("./routes/authRoutes");
 const ticketRoutes = require("./routes/ticketRoutes");
 const app = express();
+
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET is required in server/.env");
+  process.exit(1);
+}
 
 app.use(cors());
 app.use(express.json());

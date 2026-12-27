@@ -4,7 +4,11 @@ const Ticket = require("../models/Ticket");
 const createTicket = async (req, res) => {
   try {
     const ticket = await Ticket.create({
-      ...req.body,
+      subject: req.body.subject,
+      description: req.body.description,
+      category: req.body.category,
+      priority: req.body.priority,
+      status: "Open",
       user: req.user.id
     });
     res.status(201).json(ticket);

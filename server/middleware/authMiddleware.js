@@ -9,10 +9,7 @@ const protect = (req, res, next) => {
       return res.status(401).json({ message: "Please login first" });
     }
 
-    req.user = jwt.verify(
-      token,
-      process.env.JWT_SECRET || "helpdesk_secret"
-    );
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
 
     next();
   } catch (error) {
