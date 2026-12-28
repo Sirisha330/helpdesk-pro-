@@ -19,11 +19,26 @@ const createTicket = async (req, res) => {
 
 const getTickets = async (req, res) => {
   try {
-    const tickets = req.user.role === "admin"
-      ? await Ticket.find().populate("user", "name email")
-      : await Ticket.find({ user: req.user.id });
+    const filter = req.user.role === "admin" ? {} : { user: req.user.id };
+    const { page, limit } = req.pagination;
+    const [tickets, total] = await Promise.all([
+      Ticket.find(filter)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .populate("user", "name email"),
+      Ticket.countDocuments(filter)
+    ]);
 
-    res.json(tickets);
+    res.json({
+      tickets,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit)
+      }
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
